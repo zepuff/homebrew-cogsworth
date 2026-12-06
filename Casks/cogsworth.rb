@@ -1,8 +1,8 @@
 cask "cogsworth" do
-  version "0.1.4"
-  sha256 "b0095f293fa6c7273126f438c4269b0891ac01781fe30f0ea3f041be869caab5"
+  version "0.1.5"
+  sha256 "c5d60d3bbdcca1ca8a9691a42df012ce1745ca8eb8d61f33ca90aaa7ba933137"
 
-  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v0.1.4/Cogsworth-macos-arm64.zip"
+  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v0.1.5/Cogsworth-macos-arm64.zip"
   name "Cogsworth"
   desc "Generate daily work reports from local screen observations"
   homepage "https://github.com/zepuff/homebrew-cogsworth"
@@ -23,13 +23,13 @@ cask "cogsworth" do
     assessment = system_command "/usr/sbin/spctl", args: ["--assess", "--type", "execute", bundle],
                                 must_succeed: false, print_stderr: false
     unless assessment&.success?
+      system_command "/usr/bin/open", args: [bundle], must_succeed: false, print_stderr: false
       settings = system_command "/usr/bin/open",
-                                 args: ["x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"],
+                                 args: ["x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"],
                                  must_succeed: false
       unless settings&.success?
-        system_command "/usr/bin/open", args: ["-b", "com.apple.systempreferences"], must_succeed: false
+        warn "Open System Settings > Privacy & Security > Security, then choose Open Anyway for Cogsworth."
       end
-      system_command "/usr/bin/open", args: [bundle], must_succeed: false, print_stderr: false
     end
   end
 

@@ -1,8 +1,8 @@
 cask "cogsworth" do
-  version "0.1.3"
-  sha256 "50b18ee94a2f28291105acbd2d0d65b84eeb65cc4cbb7bae7431ce570a51b1c5"
+  version "0.1.4"
+  sha256 "b0095f293fa6c7273126f438c4269b0891ac01781fe30f0ea3f041be869caab5"
 
-  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v0.1.3/Cogsworth-macos-arm64.zip"
+  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v0.1.4/Cogsworth-macos-arm64.zip"
   name "Cogsworth"
   desc "Generate daily work reports from local screen observations"
   homepage "https://github.com/zepuff/homebrew-cogsworth"

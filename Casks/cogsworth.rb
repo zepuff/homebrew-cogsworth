@@ -1,8 +1,8 @@
 cask "cogsworth" do
-  version "1.0.3"
-  sha256 "90a808e10113efc99b2027a905373e0ea80ea95943bd77a9e011d9d0ee631ad8"
+  version "1.0.4"
+  sha256 "db29fc6f4d0b1d7efb556622fba63a21d8c774f2a29596e39f298f70d84aad62"
 
-  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v1.0.3/Cogsworth-macos-arm64.zip"
+  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v1.0.4/Cogsworth-macos-arm64.zip"
   name "Cogsworth"
   desc "Generate daily work reports from local screen observations"
   homepage "https://github.com/zepuff/homebrew-cogsworth"
@@ -11,15 +11,10 @@ cask "cogsworth" do
   depends_on macos: :tahoe
 
   app "Cogsworth.app"
+  uninstall quit: "local.cogsworth.app"
 
   postflight do
     bundle = appdir/"Cogsworth.app"
-    reset = system_command "/usr/bin/tccutil", args: ["reset", "ScreenCapture", "local.cogsworth.app"],
-                            must_succeed: false, print_stderr: true
-    unless reset&.success?
-      warn "Could not reset Cogsworth's Screen Recording permission."
-    end
-
     assessment = system_command "/usr/sbin/spctl", args: ["--assess", "--type", "execute", bundle],
                                 must_succeed: false, print_stderr: false
     unless assessment&.success?
@@ -36,7 +31,8 @@ cask "cogsworth" do
   caveats <<~EOS
     If macOS blocks Cogsworth, dismiss the warning and choose Open Anyway for
     Cogsworth under System Settings > Privacy & Security.
-    Installing or upgrading resets Screen Recording permission for Cogsworth.
-    Then choose Start Capture in the Cogsworth menu to set up Screen Recording.
+    Check the running version in the Cogsworth menu after upgrading.
+    If the old version is still running, quit and reopen Cogsworth.
+    Choose Start Capture to set up Screen Recording if macOS requests it.
   EOS
 end

@@ -1,8 +1,8 @@
 cask "cogsworth" do
-  version "1.0.4"
-  sha256 "db29fc6f4d0b1d7efb556622fba63a21d8c774f2a29596e39f298f70d84aad62"
+  version "1.0.5"
+  sha256 "5c99764f9f10fe808d0b6e8d1786216597a42e7330f49505bd319b03c68f15ea"
 
-  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v1.0.4/Cogsworth-macos-arm64.zip"
+  url "https://github.com/zepuff/homebrew-cogsworth/releases/download/v1.0.5/Cogsworth-macos-arm64.zip"
   name "Cogsworth"
   desc "Generate daily work reports from local screen observations"
   homepage "https://github.com/zepuff/homebrew-cogsworth"
@@ -13,19 +13,23 @@ cask "cogsworth" do
   app "Cogsworth.app"
   uninstall quit: "local.cogsworth.app"
 
-  postflight do
-    bundle = appdir/"Cogsworth.app"
-    assessment = system_command "/usr/sbin/spctl", args: ["--assess", "--type", "execute", bundle],
-                                must_succeed: false, print_stderr: false
-    unless assessment&.success?
-      system_command "/usr/bin/open", args: [bundle], must_succeed: false, print_stderr: false
-      settings = system_command "/usr/bin/open",
-                                 args: ["x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"],
-                                 must_succeed: false
-      unless settings&.success?
-        warn "Open System Settings > Privacy & Security > Security, then choose Open Anyway for Cogsworth."
-      end
-    end
+  postflight_steps do
+    script = <<~'SH'
+      /usr/bin/open "$1" || true
+      /usr/sbin/spctl --assess --type execute "$1"
+      [ "$?" -eq 3 ] || exit 0
+
+      # Launch Services can return before the menu bar app starts.
+      uid=$(/usr/bin/id -u) || exit 0
+      for attempt in 1 2 3 4 5; do
+        /bin/sleep 1
+        /usr/bin/pgrep -x -u "$uid" Cogsworth >/dev/null
+        [ "$?" -eq 1 ] || exit 0
+      done
+      /usr/bin/open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"
+    SH
+    run "/bin/sh", args: ["-c", script, "cogsworth", "{{appdir}}/Cogsworth.app"],
+                   must_succeed: false, print_stderr: false
   end
 
   caveats <<~EOS
